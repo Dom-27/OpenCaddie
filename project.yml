@@ -24,9 +24,10 @@ targets:
     platform: iOS
     sources:
       - path: Sources
-    resources:
       - path: Resources/Assets.xcassets
+        buildPhase: resources
       - path: Resources/link_gen2_protocol.json
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.opencaddie.app

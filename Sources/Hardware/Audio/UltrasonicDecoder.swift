@@ -235,21 +235,24 @@ final class ToneTracker {
         guard sampleRate / 2.0 > TrackConfig.bandHiHz else {
             throw ToneTrackerError.sampleRateTooLow(sampleRate)
         }
+        let winLen = Int((TrackConfig.windowMs * sampleRate / 1000.0).rounded())
+        let hopLen = Int((TrackConfig.hopMs * sampleRate / 1000.0).rounded())
         self.sampleRate = sampleRate
-        self.windowLength = Int((TrackConfig.windowMs * sampleRate / 1000.0).rounded())
-        self.hopSamples = Int((TrackConfig.hopMs * sampleRate / 1000.0).rounded())
-        self.hopMs = (Double(self.hopSamples) / sampleRate) * 1000.0
+        self.windowLength = winLen
+        self.hopSamples = hopLen
+        self.hopMs = (Double(hopLen) / sampleRate) * 1000.0
 
-        let size = nextPow2(self.windowLength * TrackConfig.padFactor)
+        let size = nextPow2(winLen * TrackConfig.padFactor)
+        let log2Size = vDSP_Length(log2(Double(size)).rounded())
         self.fftSize = size
-        self.log2n = vDSP_Length(log2(Double(size)).rounded())
-        guard let setup = vDSP_create_fftsetupD(self.log2n, FFTRadix(kFFTRadix2)) else {
+        self.log2n = log2Size
+        guard let setup = vDSP_create_fftsetupD(log2Size, FFTRadix(kFFTRadix2)) else {
             fatalError("Failed to create vDSP FFT setup for size \(size)")
         }
         self.fftSetup = setup
 
-        self.taper = (0..<self.windowLength).map { i in
-            0.5 - 0.5 * cos(2.0 * .pi * Double(i) / Double(self.windowLength))
+        self.taper = (0..<winLen).map { i in
+            0.5 - 0.5 * cos(2.0 * .pi * Double(i) / Double(winLen))
         }
         self.re = [Double](repeating: 0, count: size)
         self.im = [Double](repeating: 0, count: size)
