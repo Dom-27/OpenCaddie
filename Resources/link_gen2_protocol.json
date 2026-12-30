@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "deviceName": "Arccos Link Gen 2",
+  "fccId": "2ACQZ-L1",
+  "status": "placeholder-awaiting-gatt-capture",
+  "notes": "Capture your physical Link Gen 2 GATT table using either the in-app Link Gen 2 Inspector or tools/link_gen2_inspector.py, then replace the UUIDs and byte layout fields below without modifying Swift BLE code.",
+  "scanHints": {
+    "nameSubstrings": [
+      "arccos",
+      "link",
+      "caddie",
+      "2acqz"
+    ],
+    "serviceUUIDs": [
+      "FE59",
+      "00001530-1212-EFDE-1523-785FEABCD123",
+      "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
+    ],
+    "knownNordicServices": {
+      "FE59": "Nordic Secure DFU",
+      "00001530-1212-EFDE-1523-785FEABCD123": "Nordic Legacy DFU",
+      "6E400001-B5A3-F393-E0A9-E50E24DCCA9E": "Nordic UART Service (NUS)",
+      "180F": "Battery Service",
+      "180A": "Device Information Service"
+    }
+  },
+  "restoreIdentifier": "com.opencaddie.ble.linkgen2",
+  "autoConnect": true,
+  "primaryServiceUUID": "",
+  "characteristics": {
+    "shotNotifyUUID": "",
+    "pinButtonNotifyUUID": "",
+    "gpsNotifyUUID": "",
+    "statusNotifyUUID": "",
+    "commandWriteUUID": "",
+    "batteryLevelUUID": "2A19",
+    "firmwareRevisionUUID": "2A26",
+    "manufacturerNameUUID": "2A29"
+  },
+  "commands": {
+    "syncPacketsHex": "",
+    "ackPacketHex": "",
+    "requestStatusHex": "",
+    "startRoundHex": "",
+    "stopRoundHex": ""
+  },
+  "packetParsers": {
+    "endianness": "little",
+    "shot": {
+      "enabled": false,
+      "minLengthBytes": 12,
+      "opcodeOffset": 0,
+      "opcodeValueHex": "01",
+      "timestampOffset": -1,
+      "timestampFormat": "uint32_unix_s",
+      "latitudeOffset": -1,
+      "latitudeFormat": "int32_e7",
+      "longitudeOffset": -1,
+      "longitudeFormat": "int32_e7",
+      "accuracyOffset": -1,
+      "accuracyFormat": "uint16_dm",
+      "sensorFrameOffset": -1,
+      "sensorFrameLength": 6,
+      "sensorFrameFormat": "int8_symbols"
+    },
+    "pinMark": {
+      "enabled": false,
+      "minLengthBytes": 1,
+      "opcodeOffset": 0,
+      "opcodeValueHex": "02",
+      "timestampOffset": -1,
+      "timestampFormat": "uint32_unix_s",
+      "latitudeOffset": -1,
+      "latitudeFormat": "int32_e7",
+      "longitudeOffset": -1,
+      "longitudeFormat": "int32_e7",
+      "accuracyOffset": -1,
+      "accuracyFormat": "uint16_dm"
+    },
+    "gpsFix": {
+      "enabled": false,
+      "minLengthBytes": 8,
+      "opcodeOffset": 0,
+      "opcodeValueHex": "03",
+      "latitudeOffset": -1,
+      "latitudeFormat": "int32_e7",
+      "longitudeOffset": -1,
+      "longitudeFormat": "int32_e7",
+      "accuracyOffset": -1,
+      "accuracyFormat": "uint16_dm"
+    }
+  }
+}

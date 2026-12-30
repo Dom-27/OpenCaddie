@@ -1,0 +1,22 @@
+# Reference clones
+reference/osstaglab/
+
+# Generated Xcode projects & build artifacts
+*.xcodeproj/
+*.xcworkspace/
+DerivedData/
+build/
+Payload/
+*.ipa
+*.xcarchive
+
+# macOS / Windows / Python
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.venv/
+*.capture.json
+
+# User local state
+.swiftpm/
