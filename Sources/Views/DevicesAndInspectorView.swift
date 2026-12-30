@@ -5,6 +5,20 @@ struct DevicesAndInspectorView: View {
     @EnvironmentObject private var coordinator: RoundCoordinator
 
     var body: some View {
+        DevicesAndInspectorContent(
+            coordinator: coordinator,
+            audioProvider: coordinator.audioProvider,
+            bleProvider: coordinator.bleProvider
+        )
+    }
+}
+
+private struct DevicesAndInspectorContent: View {
+    @ObservedObject var coordinator: RoundCoordinator
+    @ObservedObject var audioProvider: AudioShotProvider
+    @ObservedObject var bleProvider: BleLinkProvider
+
+    var body: some View {
         NavigationStack {
             List {
                 Section("Shot Detection Mode") {
@@ -21,38 +35,38 @@ struct DevicesAndInspectorView: View {
                         HStack {
                             Text("Shot Debounce Cooldown")
                             Spacer()
-                            Text(String(format: "%.0f s", coordinator.audioProvider.cooldownSeconds))
+                            Text(String(format: "%.0f s", audioProvider.cooldownSeconds))
                                 .monospacedDigit()
                                 .foregroundStyle(.green)
                         }
-                        Slider(value: $coordinator.audioProvider.cooldownSeconds, in: 2...15, step: 1)
+                        Slider(value: $audioProvider.cooldownSeconds, in: 2...15, step: 1)
                     }
                 }
 
                 Section("iPhone Microphone (17–20 kHz)") {
                     HStack {
                         Circle()
-                            .fill(coordinator.audioProvider.isActive ? Color.green : Color.secondary)
+                            .fill(audioProvider.isActive ? Color.green : Color.secondary)
                             .frame(width: 10, height: 10)
-                        Text(coordinator.audioProvider.statusMessage)
+                        Text(audioProvider.statusMessage)
                             .font(.subheadline)
                         Spacer()
-                        Button(coordinator.audioProvider.isActive ? "Stop" : "Start") {
-                            if coordinator.audioProvider.isActive {
-                                coordinator.audioProvider.stop()
+                        Button(audioProvider.isActive ? "Stop" : "Start") {
+                            if audioProvider.isActive {
+                                audioProvider.stop()
                             } else {
-                                coordinator.audioProvider.start()
+                                audioProvider.start()
                             }
                         }
                         .buttonStyle(.bordered)
                     }
 
-                    LabeledContent("Sample Rate", value: String(format: "%.0f Hz mono", coordinator.audioProvider.activeSampleRate))
-                    LabeledContent("Dominant Tone", value: coordinator.audioProvider.dominantFrequencyHz.isNaN ? "—" : UltrasonicDecoder.formatKHz(coordinator.audioProvider.dominantFrequencyHz))
-                    LabeledContent("Impact Band (2–8 kHz)", value: String(format: "%.0f dB", coordinator.audioProvider.impactLevelDb))
+                    LabeledContent("Sample Rate", value: String(format: "%.0f Hz mono", audioProvider.activeSampleRate))
+                    LabeledContent("Dominant Tone", value: audioProvider.dominantFrequencyHz.isNaN ? "—" : UltrasonicDecoder.formatKHz(audioProvider.dominantFrequencyHz))
+                    LabeledContent("Impact Band (2–8 kHz)", value: String(format: "%.0f dB", audioProvider.impactLevelDb))
 
-                    if !coordinator.audioProvider.frequencyHistory.isEmpty {
-                        Chart(Array(coordinator.audioProvider.frequencyHistory.enumerated()), id: \.offset) { idx, hz in
+                    if !audioProvider.frequencyHistory.isEmpty {
+                        Chart(Array(audioProvider.frequencyHistory.enumerated()), id: \.offset) { idx, hz in
                             PointMark(x: .value("T", idx), y: .value("kHz", hz > 0 ? hz / 1000.0 : 16.5))
                                 .foregroundStyle(hz > 0 ? .green : .clear)
                                 .symbolSize(16)
@@ -67,18 +81,18 @@ struct DevicesAndInspectorView: View {
                         Label("Run Synthetic 9-Iron Decoder Test", systemImage: "waveform.path.ecg")
                     }
 
-                    ForEach(coordinator.audioProvider.recentEvents, id: \.self) { line in
+                    ForEach(audioProvider.recentEvents, id: \.self) { line in
                         Text(line).font(.caption2.monospaced())
                     }
                 }
 
                 Section("Arccos Link Gen 2 (BLE)") {
-                    LabeledContent("Status", value: coordinator.bleProvider.statusMessage)
-                    LabeledContent("Protocol Config", value: coordinator.bleProvider.protocolConfig.status)
-                    if let batt = coordinator.bleProvider.batteryPercent {
+                    LabeledContent("Status", value: bleProvider.statusMessage)
+                    LabeledContent("Protocol Config", value: bleProvider.protocolConfig.status)
+                    if let batt = bleProvider.batteryPercent {
                         LabeledContent("Battery", value: "\(batt)%")
                     }
-                    if let fw = coordinator.bleProvider.firmwareRevision {
+                    if let fw = bleProvider.firmwareRevision {
                         LabeledContent("Firmware", value: fw)
                     }
                     NavigationLink {
@@ -100,7 +114,7 @@ struct DevicesAndInspectorView: View {
         let frames = TagSynthesizer.synthFrames(sampleRate: sr, restHz: 17_910, symbols: [4, -1, -2, 1, -4, -3], repeats: 8)
         let hop = TagSynthesizer.synthHop(sampleRate: sr, restHz: 18_910, offsetHz: 405, periodMs: 61, hops: 10)
         let signal = TagSynthesizer.addNoise(gap + wake + gap + frames + hop + gap, rms: 0.0005)
-        coordinator.audioProvider.injectDiagnosticSamples(signal, sampleRate: sr)
+        audioProvider.injectDiagnosticSamples(signal, sampleRate: sr)
     }
 }
 
